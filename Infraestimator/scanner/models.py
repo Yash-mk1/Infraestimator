@@ -8,7 +8,7 @@ from django.contrib.auth.models import User
 
 
 class ScanResult(models.Model):
-    # ── Owner ─────────────────────────────────────────────────────────────────
+    # Owner 
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -16,44 +16,44 @@ class ScanResult(models.Model):
         related_name='scans'
     )
 
-    # ── Timestamps ────────────────────────────────────────────────────────────
+    # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # ── Input ─────────────────────────────────────────────────────────────────
+    #  Input
     material = models.CharField(max_length=32, default='general')
 
-    # ── Output images ─────────────────────────────────────────────────────────
+    # ── Output images 
     original_image  = models.ImageField(upload_to='results/originals/', blank=True, null=True)
     annotated_image = models.ImageField(upload_to='results/annotated/', blank=True, null=True)
     heatmap_image   = models.ImageField(upload_to='results/heatmaps/',  blank=True, null=True)
 
-    # ── Health scores ─────────────────────────────────────────────────────────
+    # Health scores
     health_score         = models.FloatField(default=0.0)
     condition            = models.CharField(max_length=32, default='Unknown')
     estimated_life_years = models.FloatField(default=0.0)
     critical             = models.BooleanField(default=False)
 
-    # ── Sub-scores ────────────────────────────────────────────────────────────
+    #  Sub-scores
     crack_score   = models.FloatField(default=0.0)
     seep_score    = models.FloatField(default=0.0)
     surface_score = models.FloatField(default=0.0)
 
-    # ── Detection stats ───────────────────────────────────────────────────────
+    # Detection stats
     crack_area_pct      = models.FloatField(default=0.0)
     seep_area_pct       = models.FloatField(default=0.0)
     num_crack_regions   = models.IntegerField(default=0)
     num_seep_regions    = models.IntegerField(default=0)
     largest_crack_mm_eq = models.FloatField(default=0.0)
 
-    # ── AI metadata ───────────────────────────────────────────────────────────
+    # AI metadata
     ai_used       = models.BooleanField(default=False)
     ai_confidence = models.FloatField(default=0.0)
 
-    # ── Text fields ───────────────────────────────────────────────────────────
+    # Text fields 
     warnings        = models.TextField(blank=True, default='')
     recommendations = models.TextField(blank=True, default='')
 
-    # ── Stored image URLs (for quick retrieval) ───────────────────────────────
+    # Stored image URLs (for quick retrieval) 
     original_url  = models.CharField(max_length=300, blank=True, default='')
     annotated_url = models.CharField(max_length=300, blank=True, default='')
     heatmap_url   = models.CharField(max_length=300, blank=True, default='')

@@ -59,23 +59,23 @@ class InfrastructureAnalyzer:
         gray     = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
         hsv      = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
 
-        # ── Step 1: Isolate wall region ───────────────────────────────────────
+        # Step 1: Isolate wall region 
         wall_mask = self._get_wall_mask(image_bgr, gray)
 
-        # ── Step 2: Reject shadows ────────────────────────────────────────────
+        # Step 2: Reject shadows
         shadow_mask    = self._get_shadow_mask(hsv, gray)
         no_shadow_mask = cv2.bitwise_not(shadow_mask)
 
         # Analysis zone = wall area minus shadows
         analysis_zone = cv2.bitwise_and(wall_mask, no_shadow_mask)
 
-        # ── Step 3: Run AI ────────────────────────────────────────────────────
+        # Step 3: Run AI 
         ai_result = self._ai.predict(image_bgr)
 
-        # ── Step 4: Get OpenCV crack mask ─────────────────────────────────────
+        # Step 4: Get OpenCV crack mask
         opencv_crack = self._opencv_cracks(gray)
 
-        # ── Step 5: Weighted 60/40 merge for cracks ───────────────────────────
+        # Step 5: Weighted 60/40 merge for cracks
         if ai_result.get('crack_ai_available') and ai_result['crack_mask'] is not None:
             ai_crack = ai_result['crack_mask']
 
@@ -91,13 +91,13 @@ class InfrastructureAnalyzer:
             crack_mask = opencv_crack
             result.crack_ai_used = False
 
-        # ── Step 6: Apply analysis zone (remove shadows + non-wall) ──────────
+        # Step 6: Apply analysis zone (remove shadows + non-wall) 
         crack_mask = cv2.bitwise_and(crack_mask, analysis_zone)
 
-        # ── Step 7: Filter false positives ───────────────────────────────────
+        # Step 7: Filter false positives 
         crack_mask = self._filter_false_positives(crack_mask)
 
-        # ── Step 8: Seep masks with same 60/40 weighting ─────────────────────
+        # Step 8: Seep masks with same 60/40 weighting
         opencv_seep = self._opencv_seeps(hsv, gray)
 
         if ai_result.get('seep_ai_available') and ai_result['seep_mask'] is not None:
@@ -122,7 +122,7 @@ class InfrastructureAnalyzer:
         result.ai_used       = result.crack_ai_used or result.seep_ai_used
         result.ai_confidence = ai_result.get('confidence', 0.0)
 
-        # ── Crack metrics ─────────────────────────────────────────────────────
+        # Crack metrics 
         crack_px = int(np.sum(crack_mask > 0))
         result.crack_area_pct = (crack_px / total_px) * 100
 
@@ -154,7 +154,7 @@ class InfrastructureAnalyzer:
             region_score * 0.25
         )
 
-        # ── Seep metrics ──────────────────────────────────────────────────────
+        # Seep metrics
         seep_px = int(np.sum(seep_mask > 0))
         result.seep_area_pct = (seep_px / total_px) * 100
 
@@ -164,10 +164,10 @@ class InfrastructureAnalyzer:
         result.num_seep_regions = len(s_regions)
         result.seep_score = min(10.0, np.log1p(result.seep_area_pct * 20) * 2.0)
 
-        # ── Surface degradation ───────────────────────────────────────────────
+        # Surface degradation 
         result.surface_score = self._surface_degradation_score(gray, wall_mask)
 
-        # ── Visuals ───────────────────────────────────────────────────────────
+        #  Visuals 
         result.annotated_image = self._annotate(
             image_bgr.copy(), crack_mask, seep_mask,
             shadow_mask, wall_mask, result
@@ -176,7 +176,7 @@ class InfrastructureAnalyzer:
 
         return result
 
-    # ── Wall isolation ────────────────────────────────────────────────────────
+    # Wall isolation
     def _get_wall_mask(self, image_bgr: np.ndarray,
                        gray: np.ndarray) -> np.ndarray:
         """
@@ -226,7 +226,7 @@ class InfrastructureAnalyzer:
 
         return wall_mask
 
-    # ── Shadow rejection ──────────────────────────────────────────────────────
+    #  Shadow rejection
     def _get_shadow_mask(self, hsv: np.ndarray,
                          gray: np.ndarray) -> np.ndarray:
         """
@@ -271,7 +271,7 @@ class InfrastructureAnalyzer:
 
         return shadow_mask
 
-    # ── False positive filter ─────────────────────────────────────────────────
+    # False positive filter 
     def _filter_false_positives(self, crack_mask: np.ndarray) -> np.ndarray:
         """
         Removes blobs that don't look like cracks:
@@ -306,7 +306,7 @@ class InfrastructureAnalyzer:
 
         return clean
 
-    # ── OpenCV crack detection ────────────────────────────────────────────────
+    # ── OpenCV crack detection 
     def _opencv_cracks(self, gray: np.ndarray) -> np.ndarray:
         blurred  = cv2.GaussianBlur(gray, (5, 5), 1.2)
         clahe    = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
@@ -320,7 +320,7 @@ class InfrastructureAnalyzer:
         mask     = sizes >= 15
         return (mask[labeled] * 255).astype(np.uint8)
 
-    # ── OpenCV seep detection ─────────────────────────────────────────────────
+    #  OpenCV seep detection 
     def _opencv_seeps(self, hsv: np.ndarray,
                       gray: np.ndarray) -> np.ndarray:
         h_ch, s_ch, v_ch = cv2.split(hsv)
@@ -333,7 +333,7 @@ class InfrastructureAnalyzer:
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
         return cv2.morphologyEx(combined, cv2.MORPH_CLOSE, kernel, iterations=2)
 
-    # ── Surface degradation ───────────────────────────────────────────────────
+    #  Surface degradation
     def _surface_degradation_score(self, gray: np.ndarray,
                                    wall_mask: np.ndarray) -> float:
         # Only measure degradation on the wall region
@@ -346,7 +346,7 @@ class InfrastructureAnalyzer:
         sharpness = min(1.0, lap_var / 500.0)
         return min(10.0, (high_var * 6.0) + ((1.0 - sharpness) * 4.0))
 
-    # ── Annotate ──────────────────────────────────────────────────────────────
+    # Annotate 
     def _annotate(self, img, crack_mask, seep_mask,
                   shadow_mask, wall_mask, result) -> np.ndarray:
         overlay = img.copy()
@@ -389,7 +389,7 @@ class InfrastructureAnalyzer:
         )
         return annotated
 
-    # ── Heatmap ───────────────────────────────────────────────────────────────
+    # Heatmap
     def _build_heatmap(self, gray, crack_mask, seep_mask) -> np.ndarray:
         cf = crack_mask.astype(np.float32) / 255.0
         sf = seep_mask.astype(np.float32)  / 255.0
@@ -404,7 +404,7 @@ class InfrastructureAnalyzer:
         )
 
 
-# ── Health Scorer ─────────────────────────────────────────────────────────────
+# Health Scorer 
 class HealthScorer:
     MATERIAL_LIFETIMES = {
         'concrete':80, 'brick':100, 'steel':60,

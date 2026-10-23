@@ -29,7 +29,7 @@ def validate_image(image_bgr: np.ndarray) -> tuple:
     hsv  = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
     h_ch, s_ch, v_ch = cv2.split(hsv)
 
-    # ── Check 1: Photo realism (most important) ───────────────────────────────
+
     # Real photos have natural noise and grain — illustrations are too smooth
     # Measure local noise in flat regions (low edge areas)
     edges = cv2.Canny(cv2.GaussianBlur(gray, (5,5), 1), 30, 100)
@@ -55,7 +55,7 @@ def validate_image(image_bgr: np.ndarray) -> tuple:
 
     scores['realism'] = realism_score
 
-    # ── Check 2: Colour smoothness (illustration detection) ───────────────────
+    # Check 2: Colour smoothness (illustration detection) 
     # Anime/illustrations have very smooth colour transitions and
     # sharp hard edges between flat colour regions (cel shading)
     # Real surfaces have gradual, noisy colour variation
@@ -93,7 +93,7 @@ def validate_image(image_bgr: np.ndarray) -> tuple:
 
     scores['smoothness'] = smoothness_score
 
-    # ── Check 3: Saturation — but wall-aware ──────────────────────────────────
+    # ── Check 3: Saturation — but wall-aware
     # Coloured walls (blue, yellow, red) have UNIFORM saturation
     # Non-structural colourful objects have VARIED saturation
     mean_sat = float(np.mean(s_ch))
@@ -118,7 +118,7 @@ def validate_image(image_bgr: np.ndarray) -> tuple:
 
     scores['saturation'] = sat_score
 
-    # ── Check 4: Edge character ───────────────────────────────────────────────
+    #  Check 4: Edge character 
     # Illustrations have sharp, clean, thin edges (outlines)
     # Real surfaces have noisy, thick, irregular edges (cracks, texture)
 
@@ -150,7 +150,7 @@ def validate_image(image_bgr: np.ndarray) -> tuple:
 
     scores['edges'] = edge_score
 
-    # ── Check 5: Brightness distribution ─────────────────────────────────────
+    # Check 5: Brightness distribution 
     mean_brightness = float(np.mean(v_ch))
     dark_pct  = float(np.mean(v_ch < 20))  * 100
     white_pct = float(np.mean(v_ch > 240)) * 100
@@ -168,7 +168,7 @@ def validate_image(image_bgr: np.ndarray) -> tuple:
 
     scores['brightness'] = bright_score
 
-    # ── Weighted final score ──────────────────────────────────────────────────
+    #  Weighted final score
     weights = {
         'realism':    0.35,   # most important — photo vs illustration
         'smoothness': 0.25,   # cel shading detection

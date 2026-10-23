@@ -28,7 +28,7 @@ def upload_and_save_local(image_bgr: np.ndarray,
         if url:
             return url
 
-    # Fallback: save locally
+  
     os.makedirs(os.path.dirname(local_path), exist_ok=True)
     cv2.imwrite(local_path, image_bgr)
     return media_url_prefix + filename
