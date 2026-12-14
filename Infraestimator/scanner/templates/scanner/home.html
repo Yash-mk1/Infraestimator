@@ -1,84 +1,249 @@
 {% extends 'scanner/base.html' %}
 {% load static %}
-{% block title %}
-  InfraMonitor.io — Structural Health Analysis
-{% endblock %}
+{% block title %}InfraMonitor.io — Structural Health Diagnostics{% endblock %}
 
 {% block content %}
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-tag">AI-Powered Structural Analysis</div>
-    <h1 class="hero-title">Infra<br />Monitor<span class="io-outline">.io</span></h1>
-    <p class="hero-sub">
-      Detect cracks, seeps, and surface degradation instantly.<br />
-      Get a health score and estimated remaining lifetime — in seconds.
-    </p>
-  </section>
 
-  <!-- CAROUSEL -->
-  <section class="carousel-section">
-    <div class="carousel-wrap">
-      <div class="carousel-track" id="carTrack">
-        <div class="carousel-slide slide-1">
-          <img src="{% static 'scanner/corousel_images/crackwall.png' %}" alt="" />
-          <div class="slide-fade"></div>
-          <div class="slide-label">
-            <div>
-              <h3>Concrete Structures</h3>
-              <p>Bridges · Columns · Foundations</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="carousel-slide slide-2">
-          <img src="{% static 'scanner/corousel_images/crackedbrick.png' %}" alt="" />
-          <div class="slide-fade"></div>
-          <div class="slide-label">
-            <div>
-              <h3>Masonry & Brickwork</h3>
-              <p>Walls · Arches · Heritage Buildings</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="carousel-slide slide-3">
-          <img src="{% static 'scanner/corousel_images/metal_bridge.png' %}" alt="" />
-          <div class="slide-fade"></div>
-          <div class="slide-label">
-            <div>
-              <h3>Steel & Metal</h3>
-              <p>Beams · Pipelines · Frames</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="carousel-slide slide-4">
-          <img src="{% static 'scanner/corousel_images/crackedroad.jpg' %}" alt="" />
-          <div class="slide-fade"></div>
-          <div class="slide-label">
-            <div>
-              <h3>Roads & Pavements</h3>
-              <p>Asphalt · Kerbs · Drainage</p>
-            </div>
-          </div>
+<!-- ── HERO / DIAGNOSTIC CONSOLE ─────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-top">
+      <div>
+        <span class="eyebrow">AI structural health monitoring</span>
+        <h1 class="hero-title">Structure<br /><span class="dim">diagnostics</span><br />from one photo.</h1>
+      </div>
+      <div class="hero-side">
+        <p>Point a camera at a wall, road, bridge or floor. InfraMonitor finds cracks, seepage and surface wear, then gives you a health score out of 10 and an estimate of remaining service life.</p>
+        <div class="hero-actions">
+          <a href="{% url 'analyse' %}" class="btn btn-primary">Start a scan <span class="arrow">→</span></a>
+          <a href="{% url 'how_it_works' %}" class="btn btn-ghost">See the pipeline</a>
         </div>
       </div>
     </div>
 
-    <div class="carousel-controls">
-      <button class="car-btn" id="carPrev" aria-label="Previous">&#8592;</button>
-      <div class="car-dots" id="carDots"></div>
-      <button class="car-btn" id="carNext" aria-label="Next">&#8594;</button>
+    <div class="console">
+      <!-- Left: detection channels -->
+      <div class="panel">
+        <div class="panel-head"><span class="title"><span class="dot pulse"></span>Detection channels</span><span>3</span></div>
+        <div class="panel-body">
+          <div class="meter">
+            <div class="meter-top"><span>Crack severity</span><span class="v" style="color:var(--crit)">CRK</span></div>
+            <div class="meter-bar"><i style="--w:50%;--mc:var(--crit)"></i></div>
+            <span class="label">Weight 50% of damage index</span>
+          </div>
+          <div class="meter">
+            <div class="meter-top"><span>Seep / moisture</span><span class="v" style="color:var(--seep)">SEP</span></div>
+            <div class="meter-bar"><i style="--w:25%;--mc:var(--seep)"></i></div>
+            <span class="label">Weight 25% of damage index</span>
+          </div>
+          <div class="meter">
+            <div class="meter-top"><span>Surface degradation</span><span class="v" style="color:var(--warn)">SRF</span></div>
+            <div class="meter-bar"><i style="--w:25%;--mc:var(--warn)"></i></div>
+            <span class="label">Weight 25% of damage index</span>
+          </div>
+          <ul class="tele" style="margin-top:8px">
+            <li><span class="k">Crack model</span><span class="v">YOLOv11n-seg</span></li>
+            <li><span class="k">mAP@50</span><span class="v">78.7%</span></li>
+            <li><span class="k">Fusion</span><span class="v">60% AI · 40% CV</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Center: schematic viewport -->
+      <div class="panel brackets viewport">
+        <div class="panel-head">
+          <span class="title">Scan field · Bridge elevation</span>
+          <span class="chip chip-accent">Live demo</span>
+        </div>
+        <div class="viewport-stage">
+          {% include 'scanner/partials/schematic.html' %}
+        </div>
+        <div class="viewport-foot">
+          <div class="legend">
+            <span style="--lc:var(--crit)"><i></i>Crack</span>
+            <span style="--lc:var(--seep)"><i></i>Seep</span>
+            <span style="--lc:var(--warn)"><i></i>Spalling</span>
+          </div>
+          <span>Illustration — not a real scan</span>
+        </div>
+      </div>
+
+      <!-- Right: sample report -->
+      <div class="panel c-good">
+        <div class="panel-head"><span class="title">Sample report</span><span>#DEMO</span></div>
+        <div class="panel-body">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="g-bg" cx="60" cy="60" r="50"/>
+              <circle class="g-tick" cx="60" cy="60" r="42" pathLength="100"/>
+              <circle class="g-fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="72 100"/>
+            </svg>
+            <div class="gauge-val"><b>7.2</b><small>/ 10 HEALTH</small></div>
+          </div>
+          <div style="text-align:center"><span class="cond">Good</span></div>
+          <ul class="tele" style="margin-top:10px">
+            <li><span class="k">Material</span><span class="v">Concrete</span></li>
+            <li><span class="k">Crack regions</span><span class="v">3</span></li>
+            <li><span class="k">Seep area</span><span class="v">2.1%</span></li>
+            <li><span class="k">Est. life</span><span class="v" style="color:var(--accent)">~52 yrs</span></li>
+          </ul>
+          <p class="demo-note" style="margin-top:10px">Example values for illustration</p>
+        </div>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- CTA -->
-  <section class="cta-section">
-    <p class="cta-hint">Ready to scan?</p>
-    <a href="{% url 'analyse' %}" class="btn-primary">Test your material / object <span class="btn-arrow">→</span></a>
-  </section>
-{% endblock %}
+<!-- ── TICKER ─────────────────────────────────────────────────────────── -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>Crack segmentation</span><span>Seepage detection</span><span>Shadow rejection</span><span>Surface degradation</span><span>Health score 1–10</span><span>Remaining-life estimate</span><span>Annotated output</span><span>Damage heatmap</span>
+    <span>Crack segmentation</span><span>Seepage detection</span><span>Shadow rejection</span><span>Surface degradation</span><span>Health score 1–10</span><span>Remaining-life estimate</span><span>Annotated output</span><span>Damage heatmap</span>
+  </div>
+</div>
 
-{% block extra_scripts %}
-  <script src="{% static 'scanner/js/carousel.js' %}"></script>
+<!-- ── SURFACES ───────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">01 · Coverage</span>
+        <h2 class="section-title">Built for real-world surfaces</h2>
+      </div>
+      <p>Choose a material before scanning so the remaining-life estimate uses the right baseline for that structure type.</p>
+    </div>
+
+    <div class="surfaces reveal">
+      <article class="surface">
+        <img src="{% static 'scanner/corousel_images/crackwall.png' %}" alt="Cracked concrete wall" loading="lazy" />
+        <span class="reticle"></span>
+        <div class="surface-top"><span class="chip">MAT-01</span><span class="chip">80 yr base</span></div>
+        <div class="surface-bot"><h3>Concrete</h3><p>Bridges · Columns · Foundations</p></div>
+      </article>
+      <article class="surface">
+        <img src="{% static 'scanner/corousel_images/crackedbrick.png' %}" alt="Cracked brick wall" loading="lazy" />
+        <span class="reticle"></span>
+        <div class="surface-top"><span class="chip">MAT-02</span><span class="chip">100 yr base</span></div>
+        <div class="surface-bot"><h3>Masonry &amp; brick</h3><p>Walls · Arches · Heritage</p></div>
+      </article>
+      <article class="surface">
+        <img src="{% static 'scanner/corousel_images/metal_bridge.png' %}" alt="Steel bridge structure" loading="lazy" />
+        <span class="reticle"></span>
+        <div class="surface-top"><span class="chip">MAT-03</span><span class="chip">60 yr base</span></div>
+        <div class="surface-bot"><h3>Steel &amp; metal</h3><p>Beams · Pipelines · Frames</p></div>
+      </article>
+      <article class="surface">
+        <img src="{% static 'scanner/corousel_images/crackedroad.jpg' %}" alt="Cracked asphalt road" loading="lazy" />
+        <span class="reticle"></span>
+        <div class="surface-top"><span class="chip">MAT-04</span><span class="chip">25 yr base</span></div>
+        <div class="surface-bot"><h3>Roads &amp; pavement</h3><p>Asphalt · Kerbs · Drainage</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHANNELS ───────────────────────────────────────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">02 · Diagnostics</span>
+        <h2 class="section-title">Three channels, one health score</h2>
+      </div>
+      <p>Each channel is measured independently, then combined into a single damage index and subtracted from 10.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel channel reveal">
+        <div class="channel-top">
+          <div class="channel-icon" style="--ic:var(--crit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l-2 5 3 3-3 4 2 3-1 5"/><path d="M10 10l-4 2"/></svg></div>
+          <span class="channel-code">CH-01 / CRK</span>
+        </div>
+        <h3>Crack detection</h3>
+        <p>A YOLOv11 segmentation model marks crack pixels; a CLAHE + Canny + skeletonisation pipeline catches what the model misses.</p>
+        <div class="weight">
+          <div class="weight-row"><span>Score weight</span><b>50%</b></div>
+          <div class="meter-bar"><i style="--w:50%;--mc:var(--crit)"></i></div>
+        </div>
+      </div>
+      <div class="panel channel reveal">
+        <div class="channel-top">
+          <div class="channel-icon" style="--ic:var(--seep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg></div>
+          <span class="channel-code">CH-02 / SEP</span>
+        </div>
+        <h3>Seepage &amp; moisture</h3>
+        <p>A second model plus HSV colour analysis finds damp patches, rust staining and mineral deposits — without double-counting cracks.</p>
+        <div class="weight">
+          <div class="weight-row"><span>Score weight</span><b>25%</b></div>
+          <div class="meter-bar"><i style="--w:25%;--mc:var(--seep)"></i></div>
+        </div>
+      </div>
+      <div class="panel channel reveal">
+        <div class="channel-top">
+          <div class="channel-icon" style="--ic:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 14l3-3 3 2 4-5"/></svg></div>
+          <span class="channel-code">CH-03 / SRF</span>
+        </div>
+        <h3>Surface degradation</h3>
+        <p>Local variance and Laplacian sharpness maps measure spalling, erosion and texture breakdown beyond visible cracking.</p>
+        <div class="weight">
+          <div class="weight-row"><span>Score weight</span><b>25%</b></div>
+          <div class="meter-bar"><i style="--w:25%;--mc:var(--warn)"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ────────────────────────────────────────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">03 · Workflow</span>
+        <h2 class="section-title">From photo to report in seconds</h2>
+      </div>
+      <a href="{% url 'how_it_works' %}" class="btn btn-ghost btn-sm">Full 10-step pipeline <span class="arrow">→</span></a>
+    </div>
+    <div class="process reveal">
+      <div class="process-step"><span class="n">01 — CAPTURE</span><h4>Photo or live camera</h4><p>Upload JPG, PNG, WEBP or BMP, or capture straight from your device.</p></div>
+      <div class="process-step"><span class="n">02 — VALIDATE</span><h4>Surface check</h4><p>Images that aren't structural surfaces are rejected before analysis.</p></div>
+      <div class="process-step"><span class="n">03 — DETECT</span><h4>AI + computer vision</h4><p>Wall isolation, shadow rejection, crack and seep masks, false-positive filtering.</p></div>
+      <div class="process-step"><span class="n">04 — REPORT</span><h4>Score &amp; lifetime</h4><p>Health score, annotated image, heatmap, warnings and recommendations.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HEALTH SCALE ───────────────────────────────────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">04 · Reading a report</span>
+        <h2 class="section-title">Health scale</h2>
+      </div>
+      <p>Scores are floored at 1.0 — a structure being photographed is still standing.</p>
+    </div>
+    <div class="scale reveal">
+      <div class="scale-item c-excellent"><b>Excellent</b><span>≥ 8.5</span></div>
+      <div class="scale-item c-good"><b>Good</b><span>7.0 – 8.4</span></div>
+      <div class="scale-item c-fair"><b>Fair</b><span>5.5 – 6.9</span></div>
+      <div class="scale-item c-poor"><b>Poor</b><span>4.0 – 5.4</span></div>
+      <div class="scale-item c-critical"><b>Critical</b><span>2.5 – 3.9</span></div>
+      <div class="scale-item c-failure"><b>Failure imminent</b><span>&lt; 2.5</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="panel brackets cta-band reveal">
+      <h2>Ready to inspect a structure? Run your first scan.</h2>
+      <div class="hero-actions">
+        <a href="{% url 'analyse' %}" class="btn btn-primary">Start a scan <span class="arrow">→</span></a>
+        {% if not user.is_authenticated %}<a href="{% url 'signup' %}" class="btn btn-ghost">Create free account</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

@@ -1,125 +1,167 @@
 {% extends 'scanner/base.html' %}
 {% load static %}
-
 {% block title %}Scan — InfraMonitor.io{% endblock %}
 
 {% block content %}
+<div class="container">
 
-<div class="analyse-body">
+  <div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <span class="eyebrow">Scan console</span>
+        <h1 class="page-title">Scan a structure</h1>
+        <p class="page-lead">Pick the material, then capture with your camera or upload a photo. The model detects damage and builds a health report.</p>
+      </div>
+      <span class="chip chip-ok"><span class="dot pulse"></span>System ready</span>
+    </div>
+  </div>
 
-  <div class="analyse-header">
-    <p class="analyse-step">// Step 01 — Select input method</p>
-    <h2 class="analyse-title">Scan your structure</h2>
-    <p class="analyse-sub">
-      Point your camera at the surface, or upload a photo.<br>
-      Our model will detect damage and generate a health report.
-    </p>
-
-    {% if error %}
-      <div class="validation-error {% if validation_failed %}validation-wrong-image{% endif %}">
+  {% if error %}
+    <div class="alert" role="alert">
+      <div class="alert-icon">!</div>
+      <div>
         {% if validation_failed %}
-          <div class="val-icon">⚠️</div>
-          <div class="val-body">
-            <p class="val-title">Wrong image type detected</p>
-            <p class="val-msg">{{ error }}</p>
-            {% if validation_confidence %}
-              <p class="val-conf">
-                Surface confidence: {{ validation_confidence }}%
-                — minimum required: 42%
-              </p>
-            {% endif %}
-            <p class="val-hint">
-              Good examples: concrete wall, brick surface, road, bridge, floor
-            </p>
-          </div>
+          <p class="alert-title">This doesn't look like a structural surface</p>
+          <p>{{ error }}</p>
+          {% if validation_confidence %}<p class="mono" style="font-size:12px">Surface confidence {{ validation_confidence }}% · minimum required 42%</p>{% endif %}
+          <p>Good examples: concrete wall, brick surface, road, bridge, floor.</p>
         {% else %}
-          <div class="val-icon">✕</div>
-          <div class="val-body">
-            <p class="val-msg">{{ error }}</p>
-          </div>
+          <p class="alert-title">Scan couldn't run</p>
+          <p>{{ error }}</p>
         {% endif %}
       </div>
-    {% endif %}
-
-  </div>
-
-  <!-- Material selector -->
-  <div class="material-row">
-    <label class="material-label" for="materialSelect">Material type:</label>
-    <select class="material-select" id="materialSelect">
-      <option value="general">General</option>
-      <option value="concrete">Concrete</option>
-      <option value="brick">Brick / Masonry</option>
-      <option value="steel">Steel / Metal</option>
-      <option value="wood">Wood / Timber</option>
-      <option value="asphalt">Asphalt / Road</option>
-    </select>
-  </div>
-
-  <!-- Input boxes -->
-  <div class="input-grid">
-
-    <div class="input-box" id="cameraBox" role="button" tabindex="0">
-      <div class="box-icon">📷</div>
-      <p class="box-num">Option 01</p>
-      <h3 class="box-title">Use your<br>Camera</h3>
-      <p class="box-desc">Open your device camera for a live scan.<br>Capture any surface in real-time.</p>
-      <div class="box-action">Open Camera →</div>
     </div>
+  {% endif %}
 
-    <div class="input-box" id="uploadBox" role="button" tabindex="0">
-      <div class="box-icon">📁</div>
-      <p class="box-num">Option 02</p>
-      <h3 class="box-title">Upload<br>a File</h3>
-      <p class="box-desc">Choose a photo from your device.<br>Supports JPG, PNG, WEBP, BMP.</p>
-      <div class="box-action">Browse Files →</div>
+  {% if not user.is_authenticated %}
+    <div class="lock-note">
+      <span>Scans are saved to your history, so you need an account to run one.</span>
+      <span style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="{% url 'login' %}?next={% url 'analyse' %}" class="btn btn-ghost btn-sm">Log in</a>
+        <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Sign up free</a>
+      </span>
     </div>
+  {% endif %}
 
-  </div>
-
-  <input type="file" id="fileInput" accept="image/*" style="display:none" />
-
-  <!-- Camera modal -->
-  <div class="modal-overlay" id="cameraModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">Live Camera</span>
-        <button class="modal-close" id="closeCamera">✕</button>
+  <div class="scan-layout">
+    <!-- Config -->
+    <aside class="panel">
+      <div class="panel-head"><span class="title">01 · Material</span><span>Baseline life</span></div>
+      <div class="panel-body">
+        <div class="material-list" role="radiogroup" aria-label="Material type">
+          <div class="material-opt"><input type="radio" name="mat" id="m-general" value="general" checked><label for="m-general">General <small>auto</small></label></div>
+          <div class="material-opt"><input type="radio" name="mat" id="m-concrete" value="concrete"><label for="m-concrete">Concrete <small>80 yr</small></label></div>
+          <div class="material-opt"><input type="radio" name="mat" id="m-brick" value="brick"><label for="m-brick">Brick / masonry <small>100 yr</small></label></div>
+          <div class="material-opt"><input type="radio" name="mat" id="m-steel" value="steel"><label for="m-steel">Steel / metal <small>60 yr</small></label></div>
+          <div class="material-opt"><input type="radio" name="mat" id="m-wood" value="wood"><label for="m-wood">Wood / timber <small>40 yr</small></label></div>
+          <div class="material-opt"><input type="radio" name="mat" id="m-asphalt" value="asphalt"><label for="m-asphalt">Asphalt / road <small>25 yr</small></label></div>
+        </div>
       </div>
-      <video id="cameraFeed" autoplay playsinline></video>
-      <canvas id="snapCanvas" style="display:none"></canvas>
-      <div class="modal-footer">
-        <p class="modal-hint">Position the structure in frame, then capture.</p>
-        <button class="btn-capture" id="captureBtn">⬤ Capture</button>
+      <div class="panel-head" style="border-top:1px solid var(--line)"><span class="title">Capture guide</span></div>
+      <div class="panel-body">
+        <ul class="guide-list">
+          <li>Fill the frame with the surface</li>
+          <li>Even lighting, avoid harsh shadows</li>
+          <li>Hold steady, keep it in focus</li>
+          <li class="no">No people, animals or unrelated objects</li>
+        </ul>
       </div>
-    </div>
+    </aside>
+
+    <!-- Sources -->
+    <section>
+      <div class="sources">
+        {% if user.is_authenticated %}
+          <button type="button" class="panel brackets source" id="cameraBox">
+            <div class="src-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+            <span class="label">02 · Option A</span>
+            <h3>Live camera</h3>
+            <p>Open your device camera and capture the surface in real time. Uses the rear camera on phones.</p>
+            <div class="src-foot"><span class="label">Requires camera permission</span><span class="src-go">Open camera <span>→</span></span></div>
+          </button>
+          <button type="button" class="panel brackets source" id="uploadBox">
+            <div class="src-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></div>
+            <span class="label">02 · Option B</span>
+            <h3>Upload a photo</h3>
+            <p>Choose an image, or drag and drop it here. JPG, PNG, WEBP or BMP, up to 20&nbsp;MB.</p>
+            <div class="src-foot"><span class="label">Drop file here</span><span class="src-go">Browse files <span>→</span></span></div>
+          </button>
+        {% else %}
+          <a href="{% url 'login' %}?next={% url 'analyse' %}" class="panel brackets source">
+            <div class="src-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+            <span class="label">02 · Option A</span>
+            <h3>Live camera</h3>
+            <p>Open your device camera and capture the surface in real time.</p>
+            <div class="src-foot"><span class="label">Login required</span><span class="src-go">Log in to scan <span>→</span></span></div>
+          </a>
+          <a href="{% url 'login' %}?next={% url 'analyse' %}" class="panel brackets source">
+            <div class="src-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></div>
+            <span class="label">02 · Option B</span>
+            <h3>Upload a photo</h3>
+            <p>Choose an image from your device. JPG, PNG, WEBP or BMP, up to 20&nbsp;MB.</p>
+            <div class="src-foot"><span class="label">Login required</span><span class="src-go">Log in to scan <span>→</span></span></div>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-head"><span class="title">03 · Output</span><span>Per scan</span></div>
+        <div class="panel-body">
+          <ul class="tele">
+            <li><span class="k">Health score</span><span class="v">1.0 – 10.0</span></li>
+            <li><span class="k">Images</span><span class="v">Original · Annotated · Heatmap</span></li>
+            <li><span class="k">Lifetime</span><span class="v">Material-based estimate</span></li>
+            <li><span class="k">Limit</span><span class="v">20 scans / hour</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- Loading overlay -->
-  <div class="loading-overlay" id="loadingOverlay">
-    <div class="loading-box">
-      <div class="spinner"></div>
-      <p class="loading-text">Analysing image…</p>
-      <p class="loading-sub">Validating · Running crack &amp; seep detection</p>
-    </div>
-  </div>
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
 
-  <form method="POST" action="{% url 'scan' %}"
-        enctype="multipart/form-data" id="scanForm">
+  <form method="POST" action="{% url 'scan' %}" enctype="multipart/form-data" id="scanForm" hidden>
     {% csrf_token %}
-    <input type="hidden" name="material"   id="materialHidden" />
-    <input type="hidden" name="image_b64"  id="imageB64" />
-    <input type="file"   name="image_file" id="imageFileHidden" style="display:none" />
+    <input type="hidden" name="material"  id="materialHidden" value="general" />
+    <input type="hidden" name="image_b64" id="imageB64" />
+    <input type="file"   name="image_file" id="imageFileHidden" />
   </form>
-
-  <p class="analyse-note">
-    please upload a photo of a
-    structural surface (wall, road, bridge, floor).<br>
-    Do not upload Images of people, animals, or unrelated objects .
-  </p>
-
 </div>
 
+<!-- Camera modal -->
+<div class="modal" id="cameraModal" role="dialog" aria-modal="true" aria-label="Live camera">
+  <div class="panel brackets modal-box">
+    <div class="panel-head">
+      <span class="title"><span class="dot pulse" style="background:var(--crit);box-shadow:0 0 10px var(--crit)"></span>Live camera</span>
+      <button class="icon-btn" id="closeCamera" aria-label="Close camera">✕</button>
+    </div>
+    <div class="modal-cam">
+      <video id="cameraFeed" autoplay playsinline muted></video>
+    </div>
+    <canvas id="snapCanvas" hidden></canvas>
+    <div class="modal-foot">
+      <span class="label">Frame the surface inside the guide</span>
+      <button class="btn btn-primary" id="captureBtn">Capture &amp; analyse</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading" id="loadingOverlay" aria-live="assertive">
+  <div class="panel brackets loading-box">
+    <div class="panel-head"><span class="title">Analysing</span><span id="loadTimer">00.0s</span></div>
+    <div class="panel-body">
+      <div class="radar"></div>
+      <ul class="load-log" id="loadLog">
+        <li><span>Validating surface</span><span class="s"></span></li>
+        <li><span>Isolating wall · rejecting shadows</span><span class="s"></span></li>
+        <li><span>Crack segmentation</span><span class="s"></span></li>
+        <li><span>Seep / moisture detection</span><span class="s"></span></li>
+        <li><span>Scoring &amp; lifetime estimate</span><span class="s"></span></li>
+      </ul>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}

@@ -1,6 +1,6 @@
 """
-scanner/views.py — MODIFIED
-Added rate limiting on login, signup, and scan endpoints.
+scanner/views.py
+Pages, auth (rate-limited), scan pipeline, results and history.
 """
 
 import os
@@ -16,6 +16,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from django_ratelimit.decorators import ratelimit
 from django_ratelimit.exceptions import Ratelimited
@@ -124,8 +125,14 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            next_url = request.POST.get('next') or request.GET.get('next') or 'home'
-            return redirect(next_url)
+            next_url = request.POST.get('next') or request.GET.get('next') or ''
+            # Only follow same-site redirects (prevents open-redirect abuse)
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={request.get_host()},
+                require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+            return redirect('home')
         else:
             messages.error(request, 'Invalid username or password.')
 
@@ -140,8 +147,8 @@ def logout_view(request):
 
 
 # ── Scan ──────────────────────────────────────────────────────────────────────
-@ratelimit(key='user', rate='20/h', method='POST', block=True)
 @login_required(login_url='/login/')
+@ratelimit(key='user', rate='20/h', method='POST', block=True)
 def scan(request):
     if request.method != 'POST':
         return redirect('analyse')
@@ -270,6 +277,15 @@ def scan(request):
     return redirect('result')
 
 
+def _score_class(score):
+    if   score >= 8.5: return 'excellent'
+    elif score >= 7.0: return 'good'
+    elif score >= 5.5: return 'fair'
+    elif score >= 4.0: return 'poor'
+    elif score >= 2.5: return 'critical'
+    return 'failure'
+
+
 # ── Result ────────────────────────────────────────────────────────────────────
 @login_required(login_url='/login/')
 def result(request):
@@ -277,17 +293,9 @@ def result(request):
     if not report:
         return redirect('analyse')
 
-    score = report['health_score']
-    if   score >= 8.5: score_class = 'excellent'
-    elif score >= 7.0: score_class = 'good'
-    elif score >= 5.5: score_class = 'fair'
-    elif score >= 4.0: score_class = 'poor'
-    elif score >= 2.5: score_class = 'critical'
-    else:              score_class = 'failure'
-
     return render(request, 'scanner/result.html', {
         'report':      report,
-        'score_class': score_class,
+        'score_class': _score_class(report['health_score']),
         'score_pct':   int((report['health_score'] / 10) * 100),
     })
 
@@ -295,10 +303,16 @@ def result(request):
 # ── History ───────────────────────────────────────────────────────────────────
 @login_required(login_url='/login/')
 def history(request):
-    scans = ScanResult.objects.filter(
+    scans = list(ScanResult.objects.filter(
         user=request.user
-    ).order_by('-created_at')
-    return render(request, 'scanner/history.html', {'scans': scans})
+    ).order_by('-created_at'))
+    total = len(scans)
+    stats = {
+        'total':    total,
+        'critical': sum(1 for x in scans if x.critical),
+        'avg':      round(sum(x.health_score for x in scans) / total, 1) if total else None,
+    }
+    return render(request, 'scanner/history.html', {'scans': scans, 'stats': stats})
 
 
 @login_required(login_url='/login/')
@@ -307,14 +321,6 @@ def history_detail(request, scan_id):
         scan = ScanResult.objects.get(pk=scan_id, user=request.user)
     except ScanResult.DoesNotExist:
         return redirect('history')
-
-    score = scan.health_score
-    if   score >= 8.5: score_class = 'excellent'
-    elif score >= 7.0: score_class = 'good'
-    elif score >= 5.5: score_class = 'fair'
-    elif score >= 4.0: score_class = 'poor'
-    elif score >= 2.5: score_class = 'critical'
-    else:              score_class = 'failure'
 
     report = {
         'scan_id':               scan.pk,
@@ -344,7 +350,7 @@ def history_detail(request, scan_id):
 
     return render(request, 'scanner/result.html', {
         'report':       report,
-        'score_class':  score_class,
+        'score_class':  _score_class(scan.health_score),
         'score_pct':    int((scan.health_score / 10) * 100),
         'from_history': True,
     })

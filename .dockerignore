@@ -1,0 +1,10 @@
+# Keep the Docker image small: no local venv, installers, DB or uploads
+IDT/
+.git/
+**/__pycache__/
+**/*.pyc
+**/db.sqlite3
+Infraestimator/media/
+Infraestimator/staticfiles/
+**/tempCodeRunnerFile.py
+*.exe

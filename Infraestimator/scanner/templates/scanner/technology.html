@@ -1,168 +1,96 @@
 {% extends 'scanner/base.html' %}
-{% load static %}
-{% block title %}
-  Technology — InfraMonitor.io
-{% endblock %}
+{% block title %}Technology — InfraMonitor.io{% endblock %}
 
 {% block content %}
-  <div class="info-page">
-    <div class="info-hero">
-      <p class="section-eyebrow">// Technology</p>
-      <h1 class="info-title">What powers InfraMonitor</h1>
-      <p class="info-lead">Every layer of the stack — from image decoding to health scoring — is built on open-source libraries. Here's what each one does and why we chose it.</p>
-    </div>
+<div class="container">
 
-    <!-- Category: AI / ML -->
-    <div class="tech-category">
-      <div class="tech-category-header">
-        <span class="tech-cat-tag">AI / Machine Learning</span>
+  <div class="page-head">
+    <span class="eyebrow">Technology</span>
+    <h1 class="page-title">What powers InfraMonitor</h1>
+    <p class="page-lead">Every layer — from image decoding to health scoring — runs on open-source libraries. Here's what each one does and why it's there.</p>
+  </div>
+
+  <div class="tech-group">
+    <div class="tech-group-head"><span class="chip chip-accent">AI / Machine learning</span></div>
+    <div class="tech-grid">
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>Ultralytics YOLOv11</h3><span class="chip">≥ 8.3.0</span></div>
+        <p>Real-time detection and segmentation architecture. We use the nano segmentation variant — the smallest and fastest — which outputs pixel-level masks rather than boxes, so we know exactly which pixels are crack. Two trained weights ship with the app: one for cracks, one for seepage.</p>
+        <div class="used"><b>Used for</b> · crack mask · seep mask</div>
       </div>
-      <div class="tech-cards">
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>Ultralytics YOLOv11</h3>
-              <span class="tdc-version">ultralytics &gt;= 8.3.0</span>
-            </div>
-          </div>
-          <p>YOLO (You Only Look Once) is a real-time object detection and segmentation architecture. We use the YOLOv11 nano segmentation variant — the smallest and fastest in the family — which outputs pixel-level instance masks rather than just bounding boxes. This lets us know exactly which pixels are crack, not just which rectangle contains one.</p>
-          <div class="tdc-used-for">Used for: crack segmentation mask · seep detection mask</div>
-        </div>
-
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>ONNX Runtime</h3>
-              <span class="tdc-version">onnxruntime &gt;= 1.17.0</span>
-            </div>
-          </div>
-          <p>An inference engine for running models exported to the Open Neural Network Exchange format. ONNX Runtime allows models trained in any framework to run efficiently on CPU without the full training library installed. Used as a secondary inference backend when Ultralytics is unavailable.</p>
-          <div class="tdc-used-for">Used for: fallback model inference on CPU</div>
-        </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>PyTorch</h3><span class="chip">via ultralytics</span></div>
+        <p>The deep-learning runtime underneath YOLO. Installed automatically with Ultralytics and run on CPU, so the app works on free-tier hosting without a GPU.</p>
+        <div class="used"><b>Used for</b> · model inference on CPU</div>
       </div>
-    </div>
-
-    <!-- Category: Computer Vision -->
-    <div class="tech-category">
-      <div class="tech-category-header">
-        <span class="tech-cat-tag">Computer Vision</span>
-      </div>
-      <div class="tech-cards">
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>OpenCV</h3>
-              <span class="tdc-version">opencv-python &gt;= 4.8.0</span>
-            </div>
-          </div>
-          <p>The industry-standard computer vision library. We use it for image decoding, colour space conversion (BGR → HSV → Gray), CLAHE contrast enhancement, Canny edge detection, morphological operations (dilation, closing, erosion), connected component labelling, heatmap generation with COLORMAP_JET, and drawing annotations on output images.</p>
-          <div class="tdc-used-for">Used for: almost everything image-related</div>
-        </div>
-
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>scikit-image</h3>
-              <span class="tdc-version">scikit-image &gt;= 0.21.0</span>
-            </div>
-          </div>
-          <p>
-            A scientific image processing library built on NumPy. We use its <code>morphology.skeletonize()</code> to thin crack masks to single-pixel-wide lines (removing thick blobs while preserving crack topology), and <code>measure.regionprops()</code>
-            to compute per-region statistics like area, perimeter, centroid, and bounding box — used in false positive filtering and crack width estimation.
-          </p>
-          <div class="tdc-used-for">Used for: skeletonisation · region property measurement</div>
-        </div>
-
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>SciPy (ndimage)</h3>
-              <span class="tdc-version">scipy &gt;= 1.11.0</span>
-            </div>
-          </div>
-          <p>
-            SciPy's <code>ndimage</code> module provides multi-dimensional image processing primitives. We use <code>ndimage.label()</code>
-            to assign unique integer labels to each connected crack region, and <code>ndimage.sum()</code> to measure the length of each skeleton segment so short noise fragments can be filtered out.
-          </p>
-          <div class="tdc-used-for">Used for: connected component labelling · skeleton length filtering</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Category: Data & Numerics -->
-    <div class="tech-category">
-      <div class="tech-category-header">
-        <span class="tech-cat-tag">Data & Numerics</span>
-      </div>
-      <div class="tech-cards">
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>NumPy</h3>
-              <span class="tdc-version">numpy &gt;= 1.24.0</span>
-            </div>
-          </div>
-          <p>The foundation of scientific Python. Every image in our pipeline is a NumPy array (height × width × channels). We use NumPy for float32 image arithmetic, mask creation via boolean indexing, bitwise operations, weighted blending of AI and OpenCV masks, and statistical operations like mean and clip for score calculation.</p>
-          <div class="tdc-used-for">Used for: all array operations throughout the pipeline</div>
-        </div>
-
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>Pillow</h3>
-              <span class="tdc-version">Pillow &gt;= 10.0.0</span>
-            </div>
-          </div>
-          <p>Python's imaging library, used for reading image formats that OpenCV handles less gracefully (such as WEBP and certain PNG variants) and for any image format conversion tasks during file handling in the Django upload pipeline.</p>
-          <div class="tdc-used-for">Used for: image format compatibility · file handling</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Category: Web Framework -->
-    <div class="tech-category">
-      <div class="tech-category-header">
-        <span class="tech-cat-tag">Web Framework & Infrastructure</span>
-      </div>
-      <div class="tech-cards">
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>Django</h3>
-              <span class="tdc-version">django &gt;= 4.2</span>
-            </div>
-          </div>
-          <p>The backend web framework. Django handles HTTP routing, CSRF protection, session management (for passing scan results to the report page), the ORM (Object Relational Mapper) for storing scan history in SQLite, static file serving, and the template engine that renders the HTML pages you're reading now.</p>
-          <div class="tdc-used-for">Used for: routing · sessions · database ORM · templates · file serving</div>
-        </div>
-
-        <div class="tech-detail-card">
-          <div class="tdc-top">
-            <span class="tdc-icon"></span>
-            <div>
-              <h3>PostgreSQL via Supabase</h3>
-              <span class="tdc-version">supabase.com</span>
-            </div>
-          </div>
-          <p>
-            A managed PostgreSQL database hosted on Supabase. Every scan result — health score, sub-scores, detection stats, AI confidence, warnings, and recommendations — is stored as a <code>ScanResult</code> row, along with user accounts and credentials, accessed through Django's ORM. Supabase was chosen over a self-hosted database because it stays available continuously, unlike ephemeral storage on free-tier hosting.
-            it sends the url of the uploaded image to the backend for processing, and the backend returns the scan results which are then displayed on the report page.
-          </p>
-          <div class="tdc-used-for">Used for: persistent scan history · user accounts · production database</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="info-cta">
-      <a href="{% url 'analyse' %}" class="btn-primary">Try it now <span class="btn-arrow">→</span></a>
     </div>
   </div>
+
+  <div class="tech-group">
+    <div class="tech-group-head"><span class="chip chip-accent">Computer vision</span></div>
+    <div class="tech-grid">
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>OpenCV</h3><span class="chip">≥ 4.8.0</span></div>
+        <p>Decoding, colour-space conversion (BGR → HSV → Gray), CLAHE, Canny edges, morphology (dilate, close, erode), connected components, COLORMAP_JET heatmaps and drawing annotations on output images.</p>
+        <div class="used"><b>Used for</b> · almost everything image-related</div>
+      </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>scikit-image</h3><span class="chip">≥ 0.21.0</span></div>
+        <p><code>morphology.skeletonize()</code> thins crack masks to single-pixel lines while keeping topology; <code>measure.regionprops()</code> gives per-region area, perimeter and bounding box for false-positive filtering and width estimates.</p>
+        <div class="used"><b>Used for</b> · skeletonisation · region measurement</div>
+      </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>SciPy · ndimage</h3><span class="chip">≥ 1.11.0</span></div>
+        <p><code>ndimage.label()</code> assigns a label to each connected crack region and <code>ndimage.sum()</code> measures skeleton segment length, so short noise fragments are filtered out.</p>
+        <div class="used"><b>Used for</b> · labelling · length filtering</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tech-group">
+    <div class="tech-group-head"><span class="chip chip-accent">Data &amp; numerics</span></div>
+    <div class="tech-grid">
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>NumPy</h3><span class="chip">≥ 1.24.0</span></div>
+        <p>Every image is a NumPy array. Used for float32 arithmetic, boolean mask creation, bitwise ops, weighted blending of AI and OpenCV masks, and the statistics behind the score.</p>
+        <div class="used"><b>Used for</b> · all array operations</div>
+      </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>Pillow</h3><span class="chip">≥ 10.0.0</span></div>
+        <p>Python's imaging library, for formats OpenCV handles less gracefully (some WEBP and PNG variants) and general format conversion in the upload pipeline.</p>
+        <div class="used"><b>Used for</b> · format compatibility</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tech-group">
+    <div class="tech-group-head"><span class="chip chip-accent">Web &amp; infrastructure</span></div>
+    <div class="tech-grid">
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>Django</h3><span class="chip">4.2 LTS</span></div>
+        <p>Routing, CSRF protection, authentication, sessions (passing results to the report page), the ORM for scan history, and the templates rendering this page. Login, sign-up and scan endpoints are rate-limited with <code>django-ratelimit</code>.</p>
+        <div class="used"><b>Used for</b> · routing · auth · ORM · templates</div>
+      </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>PostgreSQL · Supabase</h3><span class="chip">managed</span></div>
+        <p>Every scan — health score, sub-scores, detection stats, AI confidence, warnings and recommendations — is a <code>ScanResult</code> row, alongside user accounts. A managed database keeps history safe when free-tier hosting restarts.</p>
+        <div class="used"><b>Used for</b> · scan history · accounts</div>
+      </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>Cloudinary</h3><span class="chip">optional</span></div>
+        <p>Original, annotated and heatmap images are uploaded to Cloudinary when it's configured, so they survive redeploys. Without credentials, images fall back to local media storage.</p>
+        <div class="used"><b>Used for</b> · persistent image storage</div>
+      </div>
+      <div class="panel tech-card reveal">
+        <div class="tech-card-top"><h3>Gunicorn · WhiteNoise · Docker</h3><span class="chip">deploy</span></div>
+        <p>The app ships as a Docker image (Python 3.12) for Hugging Face Spaces, served by Gunicorn with WhiteNoise handling compressed static files.</p>
+        <div class="used"><b>Used for</b> · serving · static files · hosting</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions-row" style="justify-content:center;margin-top:20px">
+    <a href="{% url 'analyse' %}" class="btn btn-primary">Try it now <span class="arrow">→</span></a>
+  </div>
+</div>
 {% endblock %}

@@ -2,47 +2,51 @@
 {% block title %}Sign up — InfraMonitor.io{% endblock %}
 
 {% block content %}
-<div class="auth-page">
-  <div class="auth-box">
+<div class="container">
+  <div class="auth">
+    <div class="panel brackets auth-form-panel">
+      <span class="eyebrow">New operator</span>
+      <h1>Create account</h1>
+      <p class="sub">Already registered? <a href="{% url 'login' %}">Log in</a></p>
 
-    <div class="auth-header">
-      <p class="section-eyebrow">// Account</p>
-      <h1 class="auth-title">Create account</h1>
-      <p class="auth-sub">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+      {% if error %}<div class="alert" role="alert" style="margin:22px 0 0"><div class="alert-icon">!</div><div><p>{{ error }}</p></div></div>{% endif %}
+
+      <form method="POST" class="form">
+        {% csrf_token %}
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="choose a username" autocomplete="username" autocapitalize="none" required autofocus />
+        </div>
+        <div class="field">
+          <label for="email">Email <small>(optional)</small></label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="grid-2" style="gap:16px">
+          <div class="field">
+            <label for="password1">Password</label>
+            <input type="password" id="password1" name="password1" placeholder="min. 6 characters" autocomplete="new-password" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="password2">Confirm</label>
+            <input type="password" id="password2" name="password2" placeholder="repeat password" autocomplete="new-password" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create account <span class="arrow">→</span></button>
+      </form>
     </div>
 
-    <form method="POST" class="auth-form">
-      {% csrf_token %}
-
-      <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username"
-               placeholder="choose a username" autocomplete="username" required />
+    <div class="panel auth-visual">
+      <div class="panel-head"><span class="title"><span class="dot pulse"></span>What you get</span><span>Free</span></div>
+      <div class="panel-body">
+        <ul class="tele">
+          <li><span class="k">Scans</span><span class="v">20 / hour</span></li>
+          <li><span class="k">Report</span><span class="v">Score · lifetime · heatmap</span></li>
+          <li><span class="k">History</span><span class="v">Every scan saved</span></li>
+          <li><span class="k">Input</span><span class="v">Camera or upload</span></li>
+        </ul>
       </div>
-
-      <div class="form-group">
-        <label for="email">Email <span class="form-optional">(optional)</span></label>
-        <input type="email" id="email" name="email"
-               placeholder="you@example.com" autocomplete="email" />
-      </div>
-
-      <div class="form-group">
-        <label for="password1">Password</label>
-        <input type="password" id="password1" name="password1"
-               placeholder="at least 6 characters" autocomplete="new-password" required />
-      </div>
-
-      <div class="form-group">
-        <label for="password2">Confirm password</label>
-        <input type="password" id="password2" name="password2"
-               placeholder="repeat password" autocomplete="new-password" required />
-      </div>
-
-      <button type="submit" class="btn-primary auth-submit">
-        Create account <span class="btn-arrow">→</span>
-      </button>
-    </form>
-
+      <div class="viewport-stage">{% include 'scanner/partials/schematic.html' %}</div>
+    </div>
   </div>
 </div>
 {% endblock %}

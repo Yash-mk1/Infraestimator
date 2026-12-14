@@ -1,150 +1,135 @@
 {% extends 'scanner/base.html' %}
 {% load static %}
- 
-{% block title %}Health Report — InfraMonitor.io{% endblock %}
- 
+{% block title %}Health Report #{{ report.scan_id }} — InfraMonitor.io{% endblock %}
+
 {% block content %}
- 
-<div class="result-body">
- 
-  <!-- Header -->
-  <div class="result-header">
-    <p class="analyse-step">// Analysis complete</p>
-    <h2 class="analyse-title">Health Report</h2>
-    <p class="result-ts">{{ report.timestamp }} &nbsp;·&nbsp; Material: {{ report.material|title }}</p>
-  </div>
- 
-  <!-- Score + Images grid -->
-  <div class="result-top-grid">
- 
-    <!-- Score card -->
-    <div class="score-card score-{{ score_class }}">
-      {% if report.critical %}
-        <div class="critical-banner">⚠ CRITICAL — Immediate inspection required</div>
-      {% endif %}
- 
-      <p class="score-label">Overall Health Score</p>
-      <div class="score-ring-wrap">
-        <svg class="score-ring" viewBox="0 0 120 120">
-          <circle class="ring-bg" cx="60" cy="60" r="50"/>
-          <circle class="ring-fill" cx="60" cy="60" r="50"
-                  stroke-dasharray="314"
-                  stroke-dashoffset="{{ 314|add:'-'|add:score_pct|floatformat:0 }}"
-                  style="stroke-dashoffset: calc(314px - (314px * {{ score_pct }} / 100))"/>
-        </svg>
-        <div class="score-inner">
-          <span class="score-num">{{ report.health_score }}</span>
-          <span class="score-denom">/10</span>
-        </div>
+<div class="container">
+
+  <div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <span class="eyebrow">{% if from_history %}Saved report{% else %}Analysis complete{% endif %}</span>
+        <h1 class="page-title">Health report</h1>
       </div>
- 
-      <div class="condition-badge condition-{{ score_class }}">{{ report.condition }}</div>
-      <p class="life-estimate">
-        Est. remaining life:
-        <strong>{{ report.estimated_life_years }} years</strong>
-      </p>
-    </div>
- 
-    <!-- Image tabs -->
-    <div class="image-viewer">
-      <div class="img-tabs">
-        <button class="img-tab active" data-target="original">Original</button>
-        <button class="img-tab" data-target="annotated">Annotated</button>
-        <button class="img-tab" data-target="heatmap">Heatmap</button>
-      </div>
-      <div class="img-panels">
-        <div class="img-panel active" id="panel-original">
-          <img src="{{ report.original_url }}"  alt="Original image" />
-        </div>
-        <div class="img-panel" id="panel-annotated">
-          <img src="{{ report.annotated_url }}" alt="Annotated image" />
-          <p class="img-caption">Red = Crack &nbsp;|&nbsp; Teal = Seep</p>
-        </div>
-        <div class="img-panel" id="panel-heatmap">
-          <img src="{{ report.heatmap_url }}"   alt="Damage heatmap" />
-          <p class="img-caption">Blue → Red intensity = increasing damage</p>
-        </div>
-      </div>
-    </div>
- 
-  </div><!-- /result-top-grid -->
- 
-  <!-- Sub-scores -->
-  <div class="subscore-section">
-    <h3 class="section-title">Detection breakdown</h3>
-    <div class="subscore-grid">
- 
-      <div class="subscore-card">
-        <div class="subscore-header">
-          <span>Crack Severity</span>
-          <span class="subscore-val">{{ report.crack_score }}</span>
-        </div>
-        <div class="subscore-bar"><div class="subscore-fill crack-fill" style="width:{{ report.crack_score }}0%"></div></div>
-        <div class="subscore-detail">
-          {{ report.num_crack_regions }} region(s) &nbsp;·&nbsp;
-          {{ report.crack_area_pct }}% area coverage
-          {% if report.largest_crack_mm_eq > 0 %}
-            &nbsp;·&nbsp; largest ~{{ report.largest_crack_mm_eq }} mm
-          {% endif %}
-        </div>
-      </div>
- 
-      <div class="subscore-card">
-        <div class="subscore-header">
-          <span>Seep / Moisture</span>
-          <span class="subscore-val">{{ report.seep_score }}</span>
-        </div>
-        <div class="subscore-bar"><div class="subscore-fill seep-fill" style="width:{{ report.seep_score }}0%"></div></div>
-        <div class="subscore-detail">
-          {{ report.num_seep_regions }} region(s) &nbsp;·&nbsp;
-          {{ report.seep_area_pct }}% area coverage
-        </div>
-      </div>
- 
-      <div class="subscore-card">
-        <div class="subscore-header">
-          <span>Surface Degradation</span>
-          <span class="subscore-val">{{ report.surface_score }}</span>
-        </div>
-        <div class="subscore-bar"><div class="subscore-fill surface-fill" style="width:{{ report.surface_score }}0%"></div></div>
-        <div class="subscore-detail">Erosion / spalling / texture analysis</div>
-      </div>
- 
+      <span class="cond c-{{ score_class }}">{{ report.condition }}</span>
     </div>
   </div>
- 
-  <!-- Warnings -->
-  {% if report.warnings %}
-  <div class="warnings-section">
-    <h3 class="section-title">⚠ Warnings</h3>
-    <ul class="warn-list">
-      {% for w in report.warnings %}
-        <li>{{ w }}</li>
-      {% endfor %}
-    </ul>
+
+  <div class="report-bar">
+    <span>Scan <b>#{{ report.scan_id }}</b></span>
+    <span>Material <b>{{ report.material|title }}</b></span>
+    <span>Time <b>{{ report.timestamp }}</b></span>
+    <span class="sp">{% if report.ai_used %}<span class="chip chip-ok">AI model active</span>{% else %}<span class="chip">OpenCV only</span>{% endif %}</span>
   </div>
+
+  {% if report.critical %}
+    <div class="critical-strip" role="alert">⚠ Critical — immediate professional inspection required</div>
   {% endif %}
- 
-  <!-- Recommendations -->
-  <div class="reco-section">
-    <h3 class="section-title">Recommendations</h3>
-    <ol class="reco-list">
-      {% for r in report.recommendations %}
-        <li>{{ r }}</li>
-      {% endfor %}
-    </ol>
+
+  <div class="report-grid">
+    <!-- Score -->
+    <div class="panel brackets score-panel c-{{ score_class }}">
+      <div class="panel-head"><span class="title">Overall health</span><span>/10</span></div>
+      <div class="panel-body">
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="g-bg" cx="60" cy="60" r="50"/>
+            <circle class="g-tick" cx="60" cy="60" r="42" pathLength="100"/>
+            <circle class="g-fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="{{ score_pct }} 100"/>
+          </svg>
+          <div class="gauge-val"><b>{{ report.health_score }}</b><small>HEALTH SCORE</small></div>
+        </div>
+        <span class="cond">{{ report.condition }}</span>
+        <div class="life">
+          <span class="label">Est. remaining life</span>
+          <b>{{ report.estimated_life_years }} <span class="muted" style="font-size:16px;font-weight:400">years</span></b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <div class="panel viewer">
+      <div class="panel-head" style="flex-wrap:wrap">
+        <span class="title">Imagery</span>
+        <div class="tabs" role="tablist">
+          <button class="tab active" role="tab" data-target="original" data-caption="Source image as uploaded">Original</button>
+          <button class="tab" role="tab" data-target="annotated" data-caption="Red = crack · Teal = seep">Annotated</button>
+          <button class="tab" role="tab" data-target="heatmap" data-caption="Blue → red = increasing damage">Heatmap</button>
+        </div>
+      </div>
+      <div class="viewer-stage">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <div class="img-panel active" id="panel-original"><img src="{{ report.original_url }}" alt="Original image" /></div>
+        <div class="img-panel" id="panel-annotated"><img src="{{ report.annotated_url }}" alt="Annotated image with cracks and seepage marked" /></div>
+        <div class="img-panel" id="panel-heatmap"><img src="{{ report.heatmap_url }}" alt="Damage heatmap" /></div>
+      </div>
+      <div class="viewer-foot" id="viewerCaption">Source image as uploaded</div>
+    </div>
+
+    <!-- Telemetry -->
+    <div class="panel tele-panel">
+      <div class="panel-head"><span class="title">Detection data</span><span>Raw</span></div>
+      <div class="panel-body">
+        <ul class="tele">
+          <li><span class="k">Crack regions</span><span class="v">{{ report.num_crack_regions }}</span></li>
+          <li><span class="k">Crack area</span><span class="v">{{ report.crack_area_pct }}%</span></li>
+          <li><span class="k">Largest crack</span><span class="v">{% if report.largest_crack_mm_eq > 0 %}~{{ report.largest_crack_mm_eq }} mm{% else %}—{% endif %}</span></li>
+          <li><span class="k">Seep regions</span><span class="v">{{ report.num_seep_regions }}</span></li>
+          <li><span class="k">Seep area</span><span class="v">{{ report.seep_area_pct }}%</span></li>
+          <li><span class="k">AI confidence</span><span class="v">{% if report.ai_used %}{{ report.ai_confidence }}%{% else %}n/a{% endif %}</span></li>
+          <li><span class="k">Surface check</span><span class="v">{{ report.validation_confidence }}%</span></li>
+        </ul>
+      </div>
+    </div>
   </div>
- 
-  <!-- Actions -->
-  <div class="result-actions">
-    <a href="{% url 'analyse' %}" class="btn-secondary">← Scan Another</a>
-    <button class="btn-primary" onclick="window.print()">Print Report</button>
+
+  <!-- Sub-scores -->
+  <div class="section-head" style="margin:44px 0 18px">
+    <div><span class="eyebrow">Damage breakdown</span><h2 class="section-title">Channel scores</h2></div>
+    <p class="mono" style="font-size:12px;color:var(--muted)">0 = no damage · 10 = severe</p>
   </div>
- 
+  <div class="grid-3">
+    <div class="panel sub-card" style="--mc:var(--crit)">
+      <div class="sub-top"><h3>Crack severity</h3><span class="sub-val">{{ report.crack_score }}<small>/10</small></span></div>
+      <div class="meter-bar"><i class="sub-fill" data-w="{% widthratio report.crack_score 10 100 %}%"></i></div>
+      <span class="sub-detail">{{ report.num_crack_regions }} region{{ report.num_crack_regions|pluralize }} · {{ report.crack_area_pct }}% coverage</span>
+    </div>
+    <div class="panel sub-card" style="--mc:var(--seep)">
+      <div class="sub-top"><h3>Seep / moisture</h3><span class="sub-val">{{ report.seep_score }}<small>/10</small></span></div>
+      <div class="meter-bar"><i class="sub-fill" data-w="{% widthratio report.seep_score 10 100 %}%"></i></div>
+      <span class="sub-detail">{{ report.num_seep_regions }} region{{ report.num_seep_regions|pluralize }} · {{ report.seep_area_pct }}% coverage</span>
+    </div>
+    <div class="panel sub-card" style="--mc:var(--warn)">
+      <div class="sub-top"><h3>Surface degradation</h3><span class="sub-val">{{ report.surface_score }}<small>/10</small></span></div>
+      <div class="meter-bar"><i class="sub-fill" data-w="{% widthratio report.surface_score 10 100 %}%"></i></div>
+      <span class="sub-detail">Erosion · spalling · texture analysis</span>
+    </div>
+  </div>
+
+  <!-- Warnings + Recommendations -->
+  <div class="{% if report.warnings %}grid-2{% endif %}" style="margin-top:14px">
+    {% if report.warnings %}
+    <div class="panel list-panel">
+      <div class="panel-head"><span class="title" style="color:var(--warn)">Warnings</span><span>{{ report.warnings|length }}</span></div>
+      <ul>{% for w in report.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <div class="panel list-panel">
+      <div class="panel-head"><span class="title">Recommendations</span><span>{{ report.recommendations|length }}</span></div>
+      <ol>{% for r in report.recommendations %}<li>{{ r }}</li>{% empty %}<li>No action needed right now.</li>{% endfor %}</ol>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    {% if from_history %}<a href="{% url 'history' %}" class="btn btn-ghost">← All scans</a>{% endif %}
+    <a href="{% url 'analyse' %}" class="btn btn-ghost">Scan another</a>
+    <button class="btn btn-primary" onclick="window.print()">Print report</button>
+  </div>
+
+  <p class="demo-note" style="margin-top:18px">Automated estimate from a single image — not a substitute for an inspection by a qualified structural engineer.</p>
 </div>
- 
 {% endblock %}
- 
+
 {% block extra_scripts %}
 <script src="{% static 'scanner/js/result.js' %}"></script>
 {% endblock %}

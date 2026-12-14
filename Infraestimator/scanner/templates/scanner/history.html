@@ -2,71 +2,60 @@
 {% block title %}My Scans — InfraMonitor.io{% endblock %}
 
 {% block content %}
-<div class="history-page">
+<div class="container">
 
-  <div class="history-header">
-    <p class="section-eyebrow">// {{ user.username }}</p>
-    <h1 class="analyse-title">My Scans</h1>
-    <p class="analyse-sub">{{ scans.count }} scan{{ scans.count|pluralize }} on record</p>
+  <div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <span class="eyebrow">Operator · {{ user.username }}</span>
+        <h1 class="page-title">My scans</h1>
+      </div>
+      <a href="{% url 'analyse' %}" class="btn btn-primary">New scan <span class="arrow">→</span></a>
+    </div>
   </div>
 
   {% if scans %}
-    <div class="history-grid">
+    <div class="stats-row">
+      <div class="panel stat"><span class="label">Total scans</span><b>{{ stats.total }}</b></div>
+      <div class="panel stat"><span class="label">Average health</span><b>{{ stats.avg }}<span class="muted" style="font-size:16px;font-weight:400"> /10</span></b></div>
+      <div class="panel stat"><span class="label">Critical</span><b style="{% if stats.critical %}color:var(--crit){% endif %}">{{ stats.critical }}</b></div>
+    </div>
+
+    <div class="scan-grid">
       {% for scan in scans %}
-        <a href="{% url 'history_detail' scan.pk %}" class="history-card">
-
-          <!-- Thumbnail -->
-          <div class="hc-thumb">
+        <a href="{% url 'history_detail' scan.pk %}" class="panel scan-card c-{{ scan.score_class }}">
+          <div class="scan-thumb">
             {% if scan.original_url %}
-              <img src="{{ scan.original_url }}" alt="Scan {{ scan.pk }}" />
+              <img src="{{ scan.original_url }}" alt="Scan {{ scan.pk }}" loading="lazy" />
             {% else %}
-              <div class="hc-thumb-placeholder">📷</div>
+              <div class="ph">NO IMAGE</div>
             {% endif %}
+            <span class="id-tag">#{{ scan.pk }}</span>
+            <span class="score-tag">{{ scan.health_score }}/10</span>
           </div>
-
-          <!-- Info -->
-          <div class="hc-body">
-            <div class="hc-top">
-              <span class="hc-score score-{{ scan.score_class }}">
-                {{ scan.health_score }}/10
-              </span>
-              <span class="hc-condition condition-{{ scan.score_class }}">
-                {{ scan.condition }}
-              </span>
+          <div class="scan-body">
+            <div class="scan-row">
+              <span class="cond">{{ scan.condition }}</span>
+              {% if scan.critical %}<span class="chip chip-crit">Critical</span>{% endif %}
             </div>
-
-            <div class="hc-meta">
+            <div class="scan-meta">
               <span>{{ scan.material|title }}</span>
-              <span>·</span>
-              <span>{{ scan.estimated_life_years }} yrs remaining</span>
+              <span>Life <b>{{ scan.estimated_life_years }} yrs</b></span>
+              <span>Cracks <b>{{ scan.num_crack_regions }}</b></span>
+              <span>Seep <b>{{ scan.seep_area_pct|floatformat:1 }}%</b></span>
             </div>
-
-            {% if scan.critical %}
-              <div class="hc-critical">⚠ Critical</div>
-            {% endif %}
-
-            <div class="hc-stats">
-              <span>Cracks: {{ scan.num_crack_regions }}</span>
-              <span>Seep: {{ scan.seep_area_pct|floatformat:1 }}%</span>
-            </div>
-
-            <div class="hc-date">
-              {{ scan.created_at|date:"d M Y, H:i" }}
-            </div>
+            <span class="label">{{ scan.created_at|date:"d M Y · H:i" }}</span>
           </div>
-
         </a>
       {% endfor %}
     </div>
 
   {% else %}
-    <div class="history-empty">
-      <p class="empty-icon">📂</p>
-      <p class="empty-text">No scans yet</p>
-      <p class="empty-sub">Upload your first image to generate a health report.</p>
-      <a href="{% url 'analyse' %}" class="btn-primary">
-        Start scanning <span class="btn-arrow">→</span>
-      </a>
+    <div class="panel brackets empty">
+      <div class="empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
+      <h3>No scans yet</h3>
+      <p>Upload your first image to generate a health report.</p>
+      <a href="{% url 'analyse' %}" class="btn btn-primary">Start scanning <span class="arrow">→</span></a>
     </div>
   {% endif %}
 

@@ -1,46 +1,58 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07090b" />
+  <meta name="description" content="InfraMonitor.io — AI-based infrastructure health monitoring. Detect cracks, seepage and surface degradation from a photo and get a health score with an estimated remaining life." />
   <title>{% block title %}InfraMonitor.io{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='none' stroke='%23ff6a1f' stroke-width='2.5'/%3E%3Crect x='12' y='12' width='8' height='8' rx='2' fill='%23ff6a1f'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
-  {% load static %}
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'scanner/css/main.css' %}" />
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  {% with page=request.resolver_match.url_name %}
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a href="{% url 'home' %}" class="logo" aria-label="InfraMonitor home">
+        <span class="logo-mark" aria-hidden="true"></span>
+        InfraMonitor<span class="io">.io</span>
+      </a>
 
-  <nav class="nav">
-    <a href="{% url 'home' %}" class="nav-logo">
-      <span class="dot"></span>
-      InfraMonitor<span class="io">.io</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="{% url 'how_it_works' %}">How it works</a></li>
-      <li><a href="{% url 'technology' %}">Technology</a></li>
-      <li><a href="{% url 'docs' %}">Docs</a></li>
-      {% if user.is_authenticated %}
-        <li><a href="{% url 'history' %}">My Scans</a></li>
-      {% endif %}
-    </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navDrawer"><span></span></button>
 
-    <div class="nav-auth">
-      {% if user.is_authenticated %}
-        <span class="nav-username">{{ user.username }}</span>
-        <a href="{% url 'logout' %}" class="nav-cta nav-cta-outline">Log out</a>
-      {% else %}
-        <a href="{% url 'login' %}" class="nav-cta nav-cta-outline">Log in</a>
-        <a href="{% url 'signup' %}" class="nav-cta">Sign up</a>
-      {% endif %}
+      <div class="nav-drawer" id="navDrawer">
+        <ul class="nav-links">
+          <li><a href="{% url 'analyse' %}" class="{% if page == 'analyse' %}active{% endif %}">Scan</a></li>
+          <li><a href="{% url 'how_it_works' %}" class="{% if page == 'how_it_works' %}active{% endif %}">How it works</a></li>
+          <li><a href="{% url 'technology' %}" class="{% if page == 'technology' %}active{% endif %}">Technology</a></li>
+          <li><a href="{% url 'docs' %}" class="{% if page == 'docs' %}active{% endif %}">Research</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'history' %}" class="{% if page == 'history' or page == 'history_detail' %}active{% endif %}">My scans</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-auth">
+          {% if user.is_authenticated %}
+            <span class="nav-user"><span class="dot pulse"></span>{{ user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Log out</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Log in</a>
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Sign up</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
-  </nav>
+  </header>
+  {% endwith %}
 
   {% if messages %}
-    <div class="messages-bar">
+    <div class="container flash-wrap" role="status">
       {% for message in messages %}
-        <div class="message-item message-{{ message.tags }}">{{ message }}</div>
+        <div class="flash flash-{{ message.tags }}">{{ message }}</div>
       {% endfor %}
     </div>
   {% endif %}
@@ -49,10 +61,39 @@
     {% block content %}{% endblock %}
   </main>
 
-  <div class="toast" id="toast"></div>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{% url 'home' %}" class="logo"><span class="logo-mark" aria-hidden="true"></span>InfraMonitor<span class="io">.io</span></a>
+          <p>AI-based infrastructure health monitoring. Crack, seepage and surface-degradation detection from a single photo.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="{% url 'analyse' %}">Run a scan</a></li>
+            {% if user.is_authenticated %}<li><a href="{% url 'history' %}">My scans</a></li>{% else %}<li><a href="{% url 'signup' %}">Create account</a></li>{% endif %}
+          </ul>
+        </div>
+        <div>
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="{% url 'how_it_works' %}">How it works</a></li>
+            <li><a href="{% url 'technology' %}">Technology</a></li>
+            <li><a href="{% url 'docs' %}">Research</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© InfraMonitor.io</span>
+        <span>YOLOv11-seg · OpenCV · Django</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="{% static 'scanner/js/main.js' %}"></script>
   {% block extra_scripts %}{% endblock %}
-
 </body>
 </html>
