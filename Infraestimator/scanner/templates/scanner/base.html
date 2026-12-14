@@ -14,6 +14,15 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  <!-- Animated background: grid, cursor spotlight, light pulses, dust (built by main.js) -->
+  <div class="fx" id="fx" aria-hidden="true">
+    <div class="fx-glow"></div>
+    <div class="fx-glow fx-glow-2"></div>
+    <div class="fx-grid"></div>
+    <div class="fx-spot-grid"></div>
+    <div class="fx-spot"></div>
+    <div class="fx-vignette"></div>
+  </div>
   {% with page=request.resolver_match.url_name %}
   <header class="nav" id="nav">
     <div class="container nav-inner">
