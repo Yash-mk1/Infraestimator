@@ -26,10 +26,28 @@ ALLOWED_HOSTS += [
     '.hf.space',
     'proxy.spaces.internal.huggingface.tech',
 ]
+# '.example.com' in ALLOWED_HOSTS means "any subdomain"; CSRF needs that as '*.example.com'
 CSRF_TRUSTED_ORIGINS = [
-    f"https://{h}" for h in ALLOWED_HOSTS
+    "https://" + ("*" + h if h.startswith(".") else h) for h in ALLOWED_HOSTS
     if h not in ("localhost", "127.0.0.1")
 ]
+
+# Hugging Face sets SPACE_ID inside a Space. The app sits behind HF's HTTPS proxy
+# and is shown inside an <iframe> on huggingface.co.
+ON_HF_SPACE = bool(os.environ.get('SPACE_ID'))
+
+# Trust the proxy's "this request was HTTPS" header so CSRF origin checks match
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Pages may be framed by our own site and by huggingface.co only (see scanner/middleware.py)
+FRAME_ANCESTORS = ["'self'", "https://huggingface.co"]
+
+if ON_HF_SPACE or not DEBUG:
+    # Cookies must be SameSite=None + Secure to work inside the cross-site HF iframe
+    SESSION_COOKIE_SAMESITE = 'None'
+    CSRF_COOKIE_SAMESITE    = 'None'
+    SESSION_COOKIE_SECURE   = True
+    CSRF_COOKIE_SECURE      = True
 # ── Apps ───────────────────────────────────────────────────────────────────────
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -49,7 +67,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'scanner.middleware.FrameAncestorsMiddleware',   # allow HF iframe, block everyone else
 ]
 
 ROOT_URLCONF = 'Infraestimator.urls'
@@ -132,7 +150,6 @@ LOGOUT_REDIRECT_URL = '/'
 # ── Security headers (production only) ───────────────────────────────────────
 if not DEBUG:
     SECURE_BROWSER_XSS_FILTER   = True
-    X_FRAME_OPTIONS              = 'DENY'
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 LOGGING = {
